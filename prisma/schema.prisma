@@ -1,0 +1,39 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+}
+
+model User {
+  id            String    @id @default(cuid())
+  email         String    @unique
+  name          String?
+  passwordHash  String?
+  plan          String    @default("free") // free | pro
+  stripeCustomerId String?
+  stripeSubscriptionId String?
+  credits       Int       @default(5)
+  createdAt     DateTime  @default(now())
+  generations   Generation[]
+  sessions      Session[]
+}
+
+model Session {
+  id        String   @id @default(cuid())
+  userId    String
+  token     String   @unique
+  expiresAt DateTime
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model Generation {
+  id        String   @id @default(cuid())
+  userId    String
+  type      String   // landing-page | cold-email | social-post | ad-copy | product-desc
+  prompt    String
+  output    String
+  createdAt DateTime @default(now())
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
